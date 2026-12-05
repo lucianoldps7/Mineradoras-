@@ -1,631 +1,795 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>Mineradoras Pro</title>
-    <meta name="theme-color" content="#0b1424">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" as="style">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Lista de mineradoras gratuitas de criptomoedas. Minere sem custos e receba recompensas.">
+<title>Mineradoras Pro</title>
+<link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mineradoras Pro">
+<meta name="application-name" content="Mineradoras Pro">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+TOKENS - TEMA MATRIX AZUL & LARANJA NEON
+============================================================ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+    --bg:#000000;
+    --bg-2:#050505;
+    --surface:rgba(10, 10, 10, 0.75);
+    --surface-2:rgba(20, 20, 20, 0.85);
+    --text:#ffffff;
+    --text-2:#cbd5e1;
+    --text-3:#64748b;
+    --accent-blue:#00f0ff;
+    --accent-orange:#ff5e00;
+    --accent-gradient:linear-gradient(135deg, var(--accent-blue), var(--accent-orange));
+    --border:rgba(0, 240, 255, 0.3);
+    --border-strong:rgba(255, 94, 0, 0.6);
+    --accent-soft:rgba(0, 240, 255, 0.15);
+    --warn:#ffcc00;
+    --header-bg:rgba(0, 0, 0, 0.85);
+    --radius:12px;
+    --max:1080px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+}
 
-    <style>
-        :root {
-            --blue-dark: #0b1424;
-            --blue-accent: #3b98ff;
-            --blue-light: #79c0ff;
-            --blue-pale: #b8dcff;
-        }
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:#000;}
+html,body{max-width:100%;}
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+body{
+    font-family:'Plus Jakarta Sans','Inter',system-ui,-apple-system,sans-serif;
+    font-size:15px;
+    font-weight:400;
+    line-height:1.6;
+    letter-spacing:-0.005em;
+    background:transparent;
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    color-scheme:dark;
+    -webkit-tap-highlight-color:transparent;
+}
 
-        #particle-canvas {
-            position: fixed; top: 0; left: 0;
-            width: 100%; height: 100%;
-            pointer-events: none; z-index: 5;
-        }
+img{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+button{font:inherit;color:inherit;}
 
-        body {
-            font-family: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
-            background: var(--blue-dark);
-            min-height: 100vh;
-            display: flex; flex-direction: column;
-            position: relative; overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-            cursor: default;
-        }
+:focus-visible{outline:2px solid var(--accent-orange);outline-offset:3px;border-radius:8px;}
+::selection{background:var(--accent-orange);color:#fff;}
 
-        @media (max-width: 680px) { body { cursor: auto; } }
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-blue);}
 
-        .mining-bg {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=1200&auto=format&fit=crop');
-            background-size: cover; background-position: center 25%;
-            filter: brightness(0.4) saturate(1.3); z-index: 0;
-        }
+/* ============================================================
+FUNDO — Canvas Partículas Conectadas (Azul & Laranja)
+============================================================ */
+#bg-canvas{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    pointer-events:none;
+    display:block;
+    background:#000;
+}
 
-        .bg-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle at 30% 40%, rgba(8,28,55,0.7), rgba(2,12,28,0.9));
-            z-index: 1;
-        }
+.site-wrap{
+    position:relative;
+    z-index:1;
+}
 
-        .tracker-panel {
-            position: fixed; top: 50%; right: 1rem; transform: translateY(-50%);
-            z-index: 100; background: rgba(5,15,35,0.9);
-            border: 1px solid rgba(59,152,255,0.3); border-radius: 16px;
-            padding: 1rem; min-width: 160px; display: none;
-        }
+/* ============================================================
+HEADER
+============================================================ */
+.site-header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px max(16px, env(safe-area-inset-left)) 12px max(16px, env(safe-area-inset-right));
+    background:var(--header-bg);
+    backdrop-filter:blur(12px) saturate(120%);
+    -webkit-backdrop-filter:blur(12px) saturate(120%);
+    border-bottom:1px solid var(--border);
+    transition:border-color .3s;
+}
 
-        @media (min-width: 1200px) { .tracker-panel { display: block; } }
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    letter-spacing:-.02em;
+    font-size:16px;
+    white-space:nowrap;
+    background:none;
+    border:none;
+    padding:0;
+    cursor:pointer;
+}
 
-        .tracker-title {
-            font-family: 'Space Mono', monospace; font-size: 0.6rem;
-            color: var(--blue-accent); letter-spacing: 2px;
-            text-transform: uppercase; margin-bottom: 0.6rem; text-align: center;
-        }
+.brand-mark{
+    width:32px;height:32px;flex:0 0 32px;
+    border-radius:6px;
+    display:grid;place-items:center;
+    background:var(--bg);
+    border: 1px solid var(--accent-blue);
+    color:var(--accent-blue);
+    font-size:18px;
+    font-weight:700;
+    box-shadow:0 0 10px rgba(0, 240, 255, 0.4);
+}
 
-        .tracker-list { display: flex; flex-direction: column; gap: 4px; }
+.brand-text{
+    background:linear-gradient(90deg, #fff, var(--accent-blue));
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
 
-        .tracker-item {
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 0.75rem; color: var(--blue-pale);
-            padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
+.header-live{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 12px;
+    border-radius:4px;
+    border:1px solid var(--accent-orange);
+    background:rgba(255, 94, 0, 0.1);
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    color:var(--accent-orange);
+    box-shadow: 0 0 10px rgba(255, 94, 0, 0.2);
+}
 
-        .tracker-count {
-            background: rgba(59,152,255,0.2); border-radius: 20px;
-            padding: 1px 7px; font-size: 0.65rem; color: var(--blue-light);
-            font-family: 'Space Mono', monospace;
-        }
+.header-live .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--accent-orange);
+    box-shadow:0 0 8px var(--accent-orange);
+    animation:pulseDot 1.5s ease-in-out infinite;
+}
 
-        .main-content {
-            position: relative; z-index: 15; flex: 1;
-            display: flex; flex-direction: column; align-items: center;
-            padding: 2rem 1rem 3rem; width: 100%;
-            max-width: 1400px; margin: 0 auto;
-        }
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.8);}}
 
-        .page-header { text-align: center; margin-bottom: 2.5rem; width: 100%; }
+/* ============================================================
+HERO
+============================================================ */
+.hero{
+    max-width:var(--max);
+    margin:0 auto;
+    padding:clamp(40px,8vw,80px) clamp(16px,4vw,28px) clamp(30px,4vw,40px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    position: relative;
+}
 
-        .page-header h1 {
-            font-family: 'Rajdhani', sans-serif;
-            font-size: clamp(2.4rem, 8vw, 5rem);
-            font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-            background: linear-gradient(135deg, #b8dcff, #79c0ff);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+.hero-eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 14px;
+    border-radius:4px;
+    border:1px solid var(--border);
+    background:rgba(0,0,0,0.6);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--accent-blue);
+    margin-bottom:24px;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+}
+.hero-eyebrow b{color:#fff;font-weight:700;}
 
-        .mining-grid {
-            display: flex; flex-wrap: wrap; justify-content: center;
-            gap: 1.8rem 1.2rem; width: 100%;
-        }
+.hero-title{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-size:clamp(1.8rem,5.5vw,3.2rem);
+    font-weight:800;
+    letter-spacing:-.04em;
+    line-height:1.1;
+    margin-bottom:18px;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+    text-wrap:balance;
+}
 
-        .phone-card {
-            flex: 0 1 280px; min-width: 260px; width: 100%; max-width: 320px;
-            display: flex; flex-direction: column; align-items: center;
-            transition: transform 0.25s ease;
-            cursor: default; position: relative;
-            -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
-        }
+.hero-sub{
+    font-size:clamp(.95rem,1.8vw,1.1rem);
+    color:var(--text-2);
+    max-width:540px;
+    line-height:1.6;
+    margin-bottom:clamp(24px,3.4vw,36px);
+}
 
-        @media (max-width: 680px) { .phone-card { cursor: pointer; } }
+.hero-stats{
+    display:flex;
+    gap:clamp(30px,6vw,60px);
+    flex-wrap:wrap;
+    justify-content:center;
+}
 
-        .phone-card:active { transform: scale(0.98); transition: transform 0.1s; }
+.stat{display:flex;flex-direction:column;gap:4px;}
+.stat strong{
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(1.4rem,3.5vw,1.9rem);
+    font-weight:700;
+    color:var(--accent-orange);
+    text-shadow:0 0 15px rgba(255, 94, 0, 0.5);
+}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-3);font-weight:600;}
 
-        .card-number {
-            position: absolute; top: 14px; left: 16px;
-            font-family: 'Space Mono', monospace; font-size: 0.9rem;
-            color: #00ff88; background: rgba(0,10,20,0.7);
-            border: 1px solid rgba(0,255,136,0.5); border-radius: 8px;
-            padding: 2px 8px; 
-            z-index: 99;
-            pointer-events: none;
-            letter-spacing: 0px; font-weight: 700;
-            display: block !important;
-            visibility: visible !important;
-        }
+/* ============================================================
+SEÇÕES
+============================================================ */
+.section{
+    max-width:var(--max);
+    margin:0 auto;
+    padding:0 clamp(16px,4vw,28px) clamp(24px,3vw,36px);
+}
 
-        .phone-mock {
-            width: 100%; background: rgba(8,25,45,0.75);
-            border: 1.8px solid rgba(70,150,255,0.25); border-radius: 38px;
-            padding: 22px 12px 18px 12px;
-            box-shadow: 0 25px 40px -15px #001a33, inset 0 0 0 1px rgba(255,255,255,0.05);
-            transition: border-color 0.2s, box-shadow 0.3s;
-        }
+.section-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
 
-        @supports (backdrop-filter: blur(14px)) {
-            .phone-mock {
-                background: rgba(8,25,45,0.3);
-                backdrop-filter: blur(14px) saturate(180%);
-                -webkit-backdrop-filter: blur(14px) saturate(180%);
-            }
-        }
+.section-title{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-size:clamp(1.1rem,2.4vw,1.35rem);
+    font-weight:700;
+    color:var(--text);
+    text-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
 
-        .phone-card:hover .phone-mock {
-            border-color: #3b98ff;
-            box-shadow: 0 30px 50px -12px #004a99, 0 0 0 2px rgba(0,160,255,0.4);
-        }
+.section-note{font-family:'JetBrains Mono', monospace; font-size:12px;color:var(--text-3);}
 
-        .phone-notch {
-            width: 100px; height: 25px; background: rgba(0,0,0,0.3);
-            border-radius: 30px; margin: -12px auto 14px auto;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
+/* ============================================================
+GRID DE CARDS (MINERADORAS)
+============================================================ */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:20px;
+}
 
-        .phone-screen {
-            background: rgba(0,10,25,0.2); border-radius: 24px;
-            padding: 18px 8px; display: flex; flex-direction: column;
-            align-items: center; gap: 10px;
-        }
+.card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    background:var(--surface);
+    backdrop-filter:blur(5px);
+    overflow:hidden;
+    transition:transform .3s var(--ease), border-color .3s, box-shadow .3s;
+}
 
-        .miner-img {
-            width: 88px; height: 88px; margin: 0 auto;
-            border-radius: 20px; object-fit: cover;
-            filter: drop-shadow(0 0 14px rgba(100,180,255,0.6));
-            transition: transform 0.3s ease, filter 0.3s;
-            animation: floatCloud 4s infinite ease-in-out;
-            background: rgba(0,20,50,0.4);
-        }
+.card::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto 0;
+    height:2px;
+    background:var(--accent-gradient);
+    box-shadow: 0 0 10px var(--accent-blue);
+    z-index:3;
+}
 
-        .phone-card:hover .miner-img {
-            transform: scale(1.08);
-            filter: drop-shadow(0 0 22px #3b98ff);
-        }
+.card:hover{
+    transform:translateY(-4px);
+    border-color:var(--accent-blue);
+    box-shadow:0 15px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(0, 240, 255, 0.3), 0 0 20px rgba(0, 240, 255, 0.1);
+}
 
-        @keyframes floatCloud {
-            0%   { transform: translateY(0px); }
-            50%  { transform: translateY(-6px); }
-            100% { transform: translateY(0px); }
-        }
+.card-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px 18px 0;
+}
 
-        .miner-name {
-            font-size: 1.55rem; font-weight: 700; text-align: center;
-            background: linear-gradient(to right, #ffffff, #b3dbff);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-            letter-spacing: 0.02em; margin: 4px 0 2px; line-height: 1.2;
-            font-family: 'Rajdhani', sans-serif; text-transform: uppercase;
-        }
+.card-num{
+    width:32px;height:32px;flex:0 0 32px;
+    border-radius:4px;
+    display:grid;place-items:center;
+    background:rgba(0, 240, 255, 0.1);
+    border:1px solid rgba(0, 240, 255, 0.3);
+    color:var(--accent-blue);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    font-weight:700;
+}
 
-        .miner-desc-box {
-            width: 100%;
-            margin: 10px 0 6px 0;
-            padding: 8px 12px;
-            background: rgba(0, 20, 50, 0.5);
-            border-left: 2px solid var(--blue-accent);
-            border-radius: 8px;
-            text-align: center;
-            font-size: 0.78rem;
-            color: rgba(200, 225, 255, 0.85);
-            line-height: 1.3;
-            font-weight: 400;
-            letter-spacing: 0.2px;
-            min-height: 38px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-        }
+.card-icon{
+    width:36px;height:36px;flex:0 0 36px;
+    border-radius:4px;
+    display:grid;place-items:center;
+    background:rgba(255, 94, 0, 0.1);
+    border:1px solid rgba(255, 94, 0, 0.3);
+    color:var(--accent-orange);
+    overflow:hidden;
+}
+.card-icon img{width:24px;height:24px;object-fit:cover;border-radius:4px;}
 
-        .btn-wrap { width: 100%; margin-top: 4px; }
+.card-body{
+    padding:14px 18px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    flex:1;
+}
 
-        .mining-btn {
-            display: inline-block; width: 100%; padding: 14px 10px;
-            background: rgba(0,40,75,0.5); border: 1px solid rgba(0,170,255,0.5);
-            border-radius: 60px; color: white; font-weight: 700; font-size: 1.05rem;
-            text-align: center; text-decoration: none; letter-spacing: 1px;
-            transition: all 0.25s ease; box-shadow: 0 8px 22px -8px #002d5a;
-            position: relative; overflow: hidden;
-            -webkit-tap-highlight-color: transparent; cursor: default;
-            font-family: 'Rajdhani', sans-serif; text-transform: uppercase;
-        }
+.card-title{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-size:15px;
+    font-weight:700;
+    color:var(--text);
+}
 
-        @media (max-width: 680px) { .mining-btn { cursor: pointer; } }
+.card-desc{
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--text-2);
+    flex:1;
+}
 
-        .mining-btn::before {
-            content: ''; position: absolute; top: 0; left: -100%;
-            width: 60%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-            transition: left 0.5s;
-        }
+.card-tag{
+    align-self:flex-start;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:4px;
+    background:rgba(0, 240, 255, 0.1);
+    border:1px solid rgba(0, 240, 255, 0.2);
+    color:var(--accent-blue);
+}
 
-        .mining-btn:hover {
-            background: rgba(0,90,180,0.75); border-color: #7ac4ff;
-            box-shadow: 0 12px 30px -5px #0066cc, 0 0 18px #0088ff;
-            transform: scale(1.02);
-        }
+.btn-acesse{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin-top:8px;
+    padding:12px 18px;
+    min-height:44px;
+    border-radius:6px;
+    background:var(--accent-gradient);
+    color:#000;
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.02em;
+    transition:filter .2s, transform .2s, box-shadow .2s;
+    box-shadow:0 4px 15px rgba(0, 240, 255, 0.3);
+    cursor:pointer;
+}
 
-        .mining-btn:hover::before { left: 150%; }
-        .mining-btn:active { transform: scale(0.98); background: rgba(0,70,150,0.9); }
+.btn-acesse:hover{
+    filter:brightness(1.2);
+    transform:translateY(-2px);
+    box-shadow:0 8px 25px rgba(255, 94, 0, 0.4);
+}
 
-        @media (max-width: 680px) {
-            .main-content { padding: 1.5rem 0.8rem 2rem; }
-            .phone-card { flex: 0 1 300px; max-width: 300px; }
-            .miner-img { width: 72px; height: 72px; }
-            .miner-name { font-size: 1.4rem; }
-            .miner-desc-box { font-size: 0.7rem; min-height: 34px; padding: 6px 10px; }
-        }
+.btn-acesse:active{transform:scale(.98);}
+.btn-acesse svg{width:16px;height:16px;}
 
-        @media (max-width: 380px) { .phone-card { min-width: 240px; } }
-    </style>
+/* ============================================================
+TRACKER PANEL (CLIQUES)
+============================================================ */
+.tracker-panel{
+    position:fixed;
+    top:50%;
+    right:1rem;
+    transform:translateY(-50%);
+    z-index:100;
+    background:rgba(5,15,35,0.9);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:1rem;
+    min-width:160px;
+    display:none;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+}
+
+@media (min-width: 1200px){ .tracker-panel{ display:block; } }
+
+.tracker-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.6rem;
+    color:var(--accent-blue);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:0.6rem;
+    text-align:center;
+}
+
+.tracker-list{display:flex;flex-direction:column;gap:4px;}
+
+.tracker-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:0.75rem;
+    color:var(--text-2);
+    padding:3px 0;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.tracker-count{
+    background:rgba(0,240,255,0.2);
+    border-radius:20px;
+    padding:1px 7px;
+    font-size:0.65rem;
+    color:var(--accent-blue);
+    font-family:'JetBrains Mono', monospace;
+}
+
+/* ============================================================
+AVISO
+============================================================ */
+.aviso{
+    position:relative;
+    max-width:var(--max);
+    margin:clamp(24px,4vw,40px) auto 0;
+    padding:clamp(20px,3vw,28px);
+    border-radius:var(--radius);
+    border:1px solid rgba(255, 204, 0, 0.3);
+    background:rgba(0,0,0,0.8);
+    display:flex;
+    gap:16px;
+}
+
+.aviso-ico{
+    width:36px;height:36px;flex:0 0 36px;
+    border-radius:4px;
+    display:grid;place-items:center;
+    background:rgba(255, 204, 0, 0.1);
+    border:1px solid rgba(255, 204, 0, 0.3);
+    color:var(--warn);
+}
+.aviso-ico svg{width:18px;height:18px;}
+
+.aviso-body{min-width:0;}
+.aviso h3{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--warn);
+    margin-bottom:8px;
+}
+.aviso p{
+    font-size:13px;
+    line-height:1.6;
+    color:var(--text-2);
+    margin-bottom:4px;
+}
+.aviso p b{color:var(--text);font-weight:600;}
+
+/* ============================================================
+FOOTER
+============================================================ */
+.site-footer{
+    max-width:var(--max);
+    margin:clamp(30px,5vw,56px) auto 0;
+    padding:24px clamp(16px,4vw,28px) 34px;
+    border-top:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+}
+
+.footer-note{font-size:12px;color:var(--text-3);line-height:1.65;max-width:560px;}
+.footer-note b{color:var(--text-2);font-weight:600;}
+
+.to-top{
+    width:36px;height:36px;
+    border-radius:4px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    display:grid;place-items:center;
+    cursor:pointer;
+    font-size:14px;
+    transition:.2s;
+    color: var(--accent-blue);
+}
+.to-top:hover{border-color:var(--accent-blue);background:var(--surface-2);transform:translateY(-2px); box-shadow: 0 0 10px var(--accent-blue);}
+
+/* ============================================================
+RESPONSIVO
+============================================================ */
+@media(max-width:900px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
+}
+@media(max-width:640px){
+    .grid{grid-template-columns:1fr;}
+    .section{padding-left:14px;padding-right:14px;}
+    .hero{padding-left:14px;padding-right:14px;}
+    
+    .hero-eyebrow{font-size:10px;padding:5px 10px;}
+    .hero-title{font-size:1.6rem;}
+    
+    .card-body{padding:14px;}
+    .card-head{padding:14px 14px 0;}
+    
+    .aviso{flex-direction:column;gap:12px;}
+}
+</style>
 </head>
 <body>
-    <div class="mining-bg"></div>
-    <div class="bg-overlay"></div>
-    <canvas id="particle-canvas"></canvas>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-    <div class="tracker-panel" id="trackerPanel">
-        <div class="tracker-title">📊 Cliques</div>
-        <div class="tracker-list" id="trackerList"></div>
-    </div>
+<div class="site-wrap">
+<header class="site-header" id="siteHeader">
+    <button class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Mineradoras Pro — início">
+        <span class="brand-mark" aria-hidden="true">⛏</span>
+        <span class="brand-text">MINERADORAS PRO</span>
+    </button>
+    <div class="header-live"><span class="dot" aria-hidden="true"></span> Grátis</div>
+</header>
 
-    <div class="main-content">
-        <div class="page-header">
-            <h1>MINERADORAS<span style="font-weight:400;opacity:0.7;">.pro</span></h1>
+<main id="conteudo">
+    <section class="hero">
+        <div class="hero-eyebrow"><b>15</b> mineradoras gratuitas</div>
+        <h1 class="hero-title">Mineradoras Pro</h1>
+        <p class="hero-sub">Minere criptomoedas sem custos. Escolha uma plataforma, crie sua conta e comece a ganhar recompensas.</p>
+        <div class="hero-stats">
+            <div class="stat"><strong>15</strong><span>Mineradoras</span></div>
+            <div class="stat"><strong>Grátis</strong><span>Para começar</span></div>
+            <div class="stat"><strong>24h</strong><span>Minerando</span></div>
         </div>
+    </section>
 
-        <div class="mining-grid">
-            <div class="phone-card">
-                <span class="card-number">1</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://cloudminecrypto.com/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="CloudMine Crypto">
-                        <div class="miner-name">CloudMine</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Estável e segura, basta escolher o contrato e minerar sem custos extras.</div>
-                <div class="btn-wrap">
-                    <a href="https://cloudminecrypto.com/?invite_code=az0r3J5lpXYkQPZE" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('CloudMine Crypto')">▶ minerar</a>
-                </div>
-            </div>
+    <section class="section">
+        <div class="section-head">
+            <h2 class="section-title">Comece por aqui</h2>
+            <span class="section-note">toque em “Minerar” para abrir</span>
+        </div>
+        <div class="grid" id="gridSites"></div>
+    </section>
 
-            <div class="phone-card">
-                <span class="card-number">2</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://bitdrap.com/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Bitdrap">
-                        <div class="miner-name">Bitdrap</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Comece grátis, suporte a 19 moedas, saques rápidos e sistema de batalhas PvP.</div>
-                <div class="btn-wrap">
-                    <a href="https://bitdrap.com/?invitedby=34633446" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Bitdrap')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">3</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://cloudminer.lovable.app/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="CloudMiner">
-                        <div class="miner-name">CloudMiner</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Interface intuitiva, integração com FaucetPay e mais de 50 mil usuários.</div>
-                <div class="btn-wrap">
-                    <a href="https://cloudminer.lovable.app?ref=RX9B89BC" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('CloudMiner')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">4</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://foxchain.lovable.app/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="FoxChain">
-                        <div class="miner-name">FoxChain</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Cadastro simples com e-mail da FaucetPay, foco em segurança e praticidade.</div>
-                <div class="btn-wrap">
-                    <a href="https://foxchain.lovable.app/auth?tab=signup&ref=041b2db1" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('FoxChain')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">5</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://coingrinding.com/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="CoinGrinding">
-                        <div class="miner-name">CoinGrinding</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Minerador inicial grátis, recompensas diárias, competições e mercado entre usuários.</div>
-                <div class="btn-wrap">
-                    <a href="https://coingrinding.com/ref/DBA76E84" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('CoinGrinding')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">6</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://link24.store/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Link24">
-                        <div class="miner-name">Link24</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Plataforma de mineração com sistema de indicação e recompensas por atividade.</div>
-                <div class="btn-wrap">
-                    <a href="https://link24.store/ref2050494_3yo" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Link24')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">7</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://app.dogenetwork.online/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Doge Network">
-                        <div class="miner-name">Doge Network</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Mineração de Dogecoin diretamente no navegador, sem custo e com saques rápidos.</div>
-                <div class="btn-wrap">
-                    <a href="https://app.dogenetwork.online/register?ref=38085" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Doge Network')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">8</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://pepescrapper.com/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Pepe Scrapper">
-                        <div class="miner-name">Pepe Scrapper</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Mineração e coleta de Pepe Coin com sistema de recompensas e indicações.</div>
-                <div class="btn-wrap">
-                    <a href="https://pepescrapper.com/?ref=54oa56a" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Pepe Scrapper')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">9</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://lightningminer.com/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Lightning Miner">
-                        <div class="miner-name">Lightning Miner</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Mineração de Bitcoin via Lightning Network, rápida e com baixas taxas.</div>
-                <div class="btn-wrap">
-                    <a href="https://lightningminer.com/signup?ref=lucianoldos" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Lightning Miner')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">10</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://cryptocrops.net/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Crypto Crops">
-                        <div class="miner-name">Crypto Crops</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Mineração gamificada com fazendas virtuais e recompensas em criptomoedas.</div>
-                <div class="btn-wrap">
-                    <a href="https://cryptocrops.net/signup/?ref=B6J3PUHM8F" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Crypto Crops')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">11</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://dogescrapper.com/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Doge Scrapper">
-                        <div class="miner-name">Doge Scrapper</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Coleta e mineração de Dogecoin com sistema de recompensas e indicações.</div>
-                <div class="btn-wrap">
-                    <a href="https://dogescrapper.com/?ref=90k2422" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Doge Scrapper')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">12</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://mininghash.net/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Mining Hash">
-                        <div class="miner-name">Mining Hash</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Plataforma de mineração com hashpower e recompensas diárias em criptomoedas.</div>
-                <div class="btn-wrap">
-                    <a href="https://mininghash.net/?ref=T1IN3XCX" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Mining Hash')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">14</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://faucetmine.online/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Faucet Mine">
-                        <div class="miner-name">Faucet Mine</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Faucet e mineração gratuita com recompensas em várias criptomoedas.</div>
-                <div class="btn-wrap">
-                    <a href="https://faucetmine.online/r/986276892" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Faucet Mine')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">15</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://bitcoinnova.net/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="BitcoinNova">
-                        <div class="miner-name">BitcoinNova</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Mineração em nuvem com recompensas em Bitcoin e sistema de indicação.</div>
-                <div class="btn-wrap">
-                    <a href="https://bitcoinnova.net/share.html?referrer=39210864" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('BitcoinNova')">▶ minerar</a>
-                </div>
-            </div>
-
-            <div class="phone-card">
-                <span class="card-number">16</span>
-                <div class="phone-mock">
-                    <div class="phone-notch"></div>
-                    <div class="phone-screen">
-                        <img class="miner-img" loading="lazy" decoding="async" src="https://orbittycoon.com/favicon.ico" onerror="this.src='https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png'" alt="Orbit Tycoon">
-                        <div class="miner-name">Orbit Tycoon</div>
-                    </div>
-                </div>
-                <div class="miner-desc-box">Mineração gamificada com foco em recompensas e progressão por indicação.</div>
-                <div class="btn-wrap">
-                    <a href="https://orbittycoon.com/?ref=w88b0f" class="mining-btn" target="_blank" rel="noopener" onclick="trackClick('Orbit Tycoon')">▶ minerar</a>
-                </div>
-            </div>
+    <div class="aviso">
+        <div class="aviso-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+        </div>
+        <div class="aviso-body">
+            <h3>Comunicado importante</h3>
+            <p><b>Não recomendamos investir dinheiro</b> em sites de mineração ou renda extra.</p>
+            <p>Use apenas recursos gratuitos.</p>
+            <p>Qualquer investimento é por sua conta e risco.</p>
+            <p>Os ganhos dependem do esforço de cada pessoa.</p>
         </div>
     </div>
+</main>
 
-    <script>
-    (function () {
-        const clickData = {};
+<footer class="site-footer">
+    <p class="footer-note"><b>MINERADORAS PRO</b> — curadoria independente de links gratuitos.</p>
+    <button class="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Voltar ao topo">↑</button>
+</footer>
+</div>
 
-        window.trackClick = function(name){
-            clickData[name] = (clickData[name] || 0) + 1;
-            updateTrackerPanel();
-        };
+<div class="tracker-panel" id="trackerPanel">
+    <div class="tracker-title">📊 Cliques</div>
+    <div class="tracker-list" id="trackerList"></div>
+</div>
 
-        function updateTrackerPanel(){
-            const list = document.getElementById('trackerList');
-            if(!list) return;
-            list.innerHTML = Object.entries(clickData).sort((a,b)=>b[1]-a[1]).slice(0,8)
-                .map(([n,c]) => `<div class="tracker-item"><span>${n}</span><span class="tracker-count">${c}</span></div>`).join('');
-        }
+<script>
+// ============================================================
+// DADOS DAS MINERADORAS
+// ============================================================
+const SITES = [
+    { n: 1, titulo: 'CloudMine', desc: 'Estável e segura, basta escolher o contrato e minerar sem custos extras.', tag: 'Mineração', link: 'https://cloudminecrypto.com/?invite_code=az0r3J5lpXYkQPZE', ico: 'https://cloudminecrypto.com/favicon.ico' },
+    { n: 2, titulo: 'Bitdrap', desc: 'Comece grátis, suporte a 19 moedas, saques rápidos e sistema de batalhas PvP.', tag: 'Mineração', link: 'https://bitdrap.com/?invitedby=34633446', ico: 'https://bitdrap.com/favicon.ico' },
+    { n: 3, titulo: 'CloudMiner', desc: 'Interface intuitiva, integração com FaucetPay e mais de 50 mil usuários.', tag: 'Mineração', link: 'https://cloudminer.lovable.app?ref=RX9B89BC', ico: 'https://cloudminer.lovable.app/favicon.ico' },
+    { n: 4, titulo: 'FoxChain', desc: 'Cadastro simples com e-mail da FaucetPay, foco em segurança e praticidade.', tag: 'Mineração', link: 'https://foxchain.lovable.app/auth?tab=signup&ref=041b2db1', ico: 'https://foxchain.lovable.app/favicon.ico' },
+    { n: 5, titulo: 'CoinGrinding', desc: 'Minerador inicial grátis, recompensas diárias, competições e mercado entre usuários.', tag: 'Mineração', link: 'https://coingrinding.com/ref/DBA76E84', ico: 'https://coingrinding.com/favicon.ico' },
+    { n: 6, titulo: 'Link24', desc: 'Plataforma de mineração com sistema de indicação e recompensas por atividade.', tag: 'Mineração', link: 'https://link24.store/ref2050494_3yo', ico: 'https://link24.store/favicon.ico' },
+    { n: 7, titulo: 'Doge Network', desc: 'Mineração de Dogecoin diretamente no navegador, sem custo e com saques rápidos.', tag: 'Mineração', link: 'https://app.dogenetwork.online/register?ref=38085', ico: 'https://app.dogenetwork.online/favicon.ico' },
+    { n: 8, titulo: 'Pepe Scrapper', desc: 'Mineração e coleta de Pepe Coin com sistema de recompensas e indicações.', tag: 'Mineração', link: 'https://pepescrapper.com/?ref=54oa56a', ico: 'https://pepescrapper.com/favicon.ico' },
+    { n: 9, titulo: 'Lightning Miner', desc: 'Mineração de Bitcoin via Lightning Network, rápida e com baixas taxas.', tag: 'Mineração', link: 'https://lightningminer.com/signup?ref=lucianoldos', ico: 'https://lightningminer.com/favicon.ico' },
+    { n: 10, titulo: 'Crypto Crops', desc: 'Mineração gamificada com fazendas virtuais e recompensas em criptomoedas.', tag: 'Mineração', link: 'https://cryptocrops.net/signup/?ref=B6J3PUHM8F', ico: 'https://cryptocrops.net/favicon.ico' },
+    { n: 11, titulo: 'Doge Scrapper', desc: 'Coleta e mineração de Dogecoin com sistema de recompensas e indicações.', tag: 'Mineração', link: 'https://dogescrapper.com/?ref=90k2422', ico: 'https://dogescrapper.com/favicon.ico' },
+    { n: 12, titulo: 'Mining Hash', desc: 'Plataforma de mineração com hashpower e recompensas diárias em criptomoedas.', tag: 'Mineração', link: 'https://mininghash.net/?ref=T1IN3XCX', ico: 'https://mininghash.net/favicon.ico' },
+    { n: 14, titulo: 'Faucet Mine', desc: 'Faucet e mineração gratuita com recompensas em várias criptomoedas.', tag: 'Mineração', link: 'https://faucetmine.online/r/986276892', ico: 'https://faucetmine.online/favicon.ico' },
+    { n: 15, titulo: 'BitcoinNova', desc: 'Mineração em nuvem com recompensas em Bitcoin e sistema de indicação.', tag: 'Mineração', link: 'https://bitcoinnova.net/share.html?referrer=39210864', ico: 'https://bitcoinnova.net/favicon.ico' },
+    { n: 16, titulo: 'Orbit Tycoon', desc: 'Mineração gamificada com foco em recompensas e progressão por indicação.', tag: 'Mineração', link: 'https://orbittycoon.com/?ref=w88b0f', ico: 'https://orbittycoon.com/favicon.ico' }
+];
 
-        const canvas = document.getElementById('particle-canvas');
-        const ctx = canvas.getContext('2d');
-        let W, H, particles = [], animId;
+const FALLBACK_ICON = 'https://cdn.jsdelivr.net/gh/atomiclabs/cryptocurrency-icons@1a63530/128/color/btc.png';
 
-        function initP(){
-            const cnt = window.innerWidth < 768 ? 15 : 28;
-            particles = [];
-            for(let i=0;i<cnt;i++) particles.push({
-                x:Math.random()*W, y:Math.random()*H,
-                vx:(Math.random()-.5)*.5, vy:(Math.random()-.2)*.4+.7,
-                size:Math.random()*2.5+.8, history:[],
-                maxH:Math.floor(Math.random()*5)+4,
-                alpha:Math.random()*.5+.2
+function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderSites(){
+    const grid = document.getElementById('gridSites');
+    if(!grid) return;
+    let html = '';
+    SITES.forEach(s => {
+        html += ''
+        + '<article class="card">'
+        +   '<div class="card-head">'
+        +     '<span class="card-num">' + String(s.n).padStart(2, '0') + '</span>'
+        +     '<span class="card-icon"><img src="' + escapeHtml(s.ico) + '" alt="" loading="lazy" onerror="this.src=\'' + FALLBACK_ICON + '\'"></span>'
+        +   '</div>'
+        +   '<div class="card-body">'
+        +     '<span class="card-tag">' + escapeHtml(s.tag) + '</span>'
+        +     '<h3 class="card-title">' + escapeHtml(s.titulo) + '</h3>'
+        +     '<p class="card-desc">' + escapeHtml(s.desc) + '</p>'
+        +     '<a class="btn-acesse" href="' + escapeHtml(s.link) + '" target="_blank" rel="noopener noreferrer" '
+        +       'aria-label="Minerar em ' + escapeHtml(s.titulo) + '" onclick="trackClick(\'' + escapeHtml(s.titulo) + '\')">'
+        +       'Minerar'
+        +       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        +         '<path d="M7 17 17 7M9 7h8v8"/></svg>'
+        +     '</a>'
+        +   '</div>'
+        + '</article>';
+    });
+    grid.innerHTML = html;
+}
+
+// ============================================================
+// TRACKER DE CLIQUES
+// ============================================================
+const clickData = {};
+window.trackClick = function(name){
+    clickData[name] = (clickData[name] || 0) + 1;
+    updateTrackerPanel();
+};
+
+function updateTrackerPanel(){
+    const list = document.getElementById('trackerList');
+    if(!list) return;
+    list.innerHTML = Object.entries(clickData).sort((a,b)=>b[1]-a[1]).slice(0,8)
+        .map(([n,c]) => '<div class="tracker-item"><span>' + escapeHtml(n) + '</span><span class="tracker-count">' + c + '</span></div>').join('');
+}
+
+// ============================================================
+// FUNDO — PARTÍCULAS CONECTADAS (AZUL & LARANJA) — OTIMIZADO MOBILE
+// ============================================================
+(function(){
+    const canvas = document.getElementById('bg-canvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    let W, H, particles = [], dpr = 1;
+    let running = true;
+
+    function resize(){
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', () => { resize(); init(); });
+    window.addEventListener('orientationchange', () => { setTimeout(()=>{ resize(); init(); }, 300); });
+
+    function init(){
+        particles = [];
+        const isMobile = W < 700;
+        const divisor = isMobile ? 14000 : 9000;
+        const count = Math.min(Math.floor(W * H / divisor), isMobile ? 60 : 120);
+        for(let i = 0; i < count; i++){
+            particles.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                r: Math.random() * 2.2 + 0.8,
+                vx: (Math.random() - .5) * .25,
+                vy: (Math.random() - .5) * .25,
+                a: Math.random(),
+                da: Math.random() * .006 + .002,
+                blue: Math.random() > 0.5
             });
         }
+    }
 
-        function resizeC(){
-            W = window.innerWidth; H = window.innerHeight;
-            canvas.width = W; canvas.height = H; initP();
-        }
+    const LINK_DIST = 150;
 
-        function updateP(){
-            for(let p of particles){
-                p.history.push({x:p.x,y:p.y});
-                if(p.history.length > p.maxH) p.history.shift();
-                p.x += p.vx; p.y += p.vy;
-                if(p.y > H+25){ p.y = -15; p.x = Math.random()*W; p.history = []; }
-                if(p.x < -25) p.x = W+25; if(p.x > W+25) p.x = -25;
-                p.vx += (Math.random()-.5)*.02; p.vy += (Math.random()-.3)*.01;
-                p.vx = Math.min(Math.max(p.vx,-.9),.9);
-                p.vy = Math.min(Math.max(p.vy,.2),1.3);
-            }
-        }
+    function draw(){
+        if(!running) return;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
 
-        function drawP(){
-            ctx.clearRect(0,0,W,H);
-            for(let p of particles){
-                if(p.history.length > 1){
-                    for(let i=0;i<p.history.length-1;i++){
-                        const s = p.history[i], n = p.history[i+1];
-                        ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(n.x,n.y);
-                        ctx.strokeStyle = `rgba(110,180,255,${(i/p.history.length)*.35*p.alpha})`;
-                        ctx.lineWidth = p.size*(i/p.history.length)*1.4; ctx.stroke();
-                    }
+        const len = particles.length;
+        for(let i = 0; i < len; i++){
+            const p = particles[i];
+            p.x += p.vx; p.y += p.vy; p.a += p.da;
+            if(p.a > 1 || p.a < 0) p.da *= -1;
+            if(p.x < 0) p.x = W; if(p.x > W) p.x = 0;
+            if(p.y < 0) p.y = H; if(p.y > H) p.y = 0;
+
+            for(let j = i + 1; j < len; j++){
+                const q = particles[j];
+                const dx = p.x - q.x, dy = p.y - q.y;
+                const d2 = dx * dx + dy * dy;
+                if(d2 < LINK_DIST * LINK_DIST){
+                    const dist = Math.sqrt(d2);
+                    const alpha = (1 - dist / LINK_DIST) * 0.35;
+                    let color;
+                    if(p.blue && q.blue) color = '0,240,255';
+                    else if(!p.blue && !q.blue) color = '255,94,0';
+                    else color = '120,167,255';
+                    ctx.strokeStyle = 'rgba(' + color + ',' + alpha + ')';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(q.x, q.y);
+                    ctx.stroke();
                 }
-                ctx.beginPath(); ctx.arc(p.x,p.y,p.size*1.2,0,Math.PI*2);
-                ctx.fillStyle = `rgba(190,225,255,${p.alpha+.25})`; ctx.fill();
-                ctx.beginPath(); ctx.arc(p.x,p.y,p.size*.6,0,Math.PI*2);
-                ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
             }
         }
 
-        function animate(){ updateP(); drawP(); animId = requestAnimationFrame(animate); }
-        document.addEventListener('visibilitychange',()=>{ if(document.hidden) cancelAnimationFrame(animId); else animate(); });
-        window.addEventListener('resize',resizeC);
-        resizeC(); animate();
-
-        const tCanvas = document.createElement('canvas');
-        tCanvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;';
-        document.body.appendChild(tCanvas);
-        const tCtx = tCanvas.getContext('2d');
-
-        function resizeT(){ tCanvas.width = window.innerWidth; tCanvas.height = window.innerHeight; }
-        window.addEventListener('resize',resizeT); resizeT();
-
-        const dots = [];
-        let lastMx = 0, lastMy = 0;
-
-        function spawnDots(x,y){
-            const n = 2+Math.floor(Math.random()*3);
-            for(let i=0;i<n;i++){
-                dots.push({ x,y, vx:(Math.random()-.5)*1.4, vy:(Math.random()-.5)*1.4, r:Math.random()*1.2+0.4, life:1, decay:0.10+Math.random()*0.08 });
-            }
-            if(dots.length>70) dots.splice(0,dots.length-70);
+        for(let i = 0; i < len; i++){
+            const p = particles[i];
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.blue
+                ? 'rgba(0,240,255,' + (p.a * 0.9) + ')'
+                : 'rgba(255,94,0,' + (p.a * 0.9) + ')';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = p.blue ? 'rgba(0,240,255,0.8)' : 'rgba(255,94,0,0.8)';
+            ctx.fill();
+            ctx.shadowBlur = 0;
         }
 
-        function trailLoop(){
-            tCtx.clearRect(0,0,tCanvas.width,tCanvas.height);
-            for(let i=dots.length-1;i>=0;i--){
-                const d = dots[i];
-                d.x += d.vx; d.y += d.vy;
-                d.life -= d.decay;
-                if(d.life <= 0){ dots.splice(i,1); continue; }
-                tCtx.globalAlpha = d.life*0.85;
-                tCtx.beginPath();
-                tCtx.arc(d.x,d.y,d.r,0,Math.PI*2);
-                tCtx.fillStyle = '#00ff88';
-                tCtx.fill();
-            }
-            tCtx.globalAlpha = 1;
-            requestAnimationFrame(trailLoop);
-        }
-        trailLoop();
+        requestAnimationFrame(draw);
+    }
 
-        document.addEventListener('mousemove',(e)=>{
-            const dist = Math.hypot(e.clientX-lastMx, e.clientY-lastMy);
-            if(dist<1) return;
-            lastMx = e.clientX; lastMy = e.clientY;
-            spawnDots(e.clientX, e.clientY);
-            for(let p of particles){ if(Math.random()>.97){ p.vx += dist*.0008; p.vy += dist*.0004; } }
-        });
+    document.addEventListener('visibilitychange', () => {
+        if(document.hidden){ running = false; }
+        else if(!running){ running = true; draw(); }
+    });
 
-        document.addEventListener('touchmove',(e)=>{
-            if(!e.touches[0]) return;
-            const tx = e.touches[0].clientX, ty = e.touches[0].clientY;
-            const dist = Math.hypot(tx-lastMx, ty-lastMy);
-            if(dist<3) return;
-            lastMx = tx; lastMy = ty;
-            spawnDots(tx, ty);
-        },{passive:true});
+    resize();
+    init();
+    draw();
+})();
 
-        document.addEventListener('touchend',()=>{ dots.length = 0; });
-        document.addEventListener('touchcancel',()=>{ dots.length = 0; });
-    })();
-    </script>
+(function(){
+    const header = document.getElementById('siteHeader');
+    if(!header) return;
+    window.addEventListener('scroll', () => {
+        header.classList.toggle('scrolled', window.pageYOffset > 10);
+    }, { passive: true });
+})();
+
+renderSites();
+</script>
 </body>
 </html>
